@@ -256,10 +256,14 @@ static void DPUpdateButtons(DPLittleBar *bar) {
     bar.leading[3].enabled = page != nil;
 }
 
+// With several profiles the button stays unseen until it can say which, so it never flashes "Open in Dia" first.
+static void DPRevealOpenButton(DPLittleBar *bar) { bar.open.alphaValue = bar.profiles.alphaValue = 1; }
+
 static BOOL DPNameOpenButton(DPLittleBar *bar) {
     NSString *profile = DPLittleDiaProfileName(bar.title.window);
     if (!profile.length || [profile isEqual:bar.profile]) return NO;
     bar.profile = profile;
+    DPRevealOpenButton(bar);
     DPBarButton *open = (DPBarButton *)bar.open;
     NSString *label = DPOpenInLabel(profile, DPLittleDiaProfiles().count);
     if ([label isEqual:open.pillLabel.stringValue]) return NO;
@@ -307,7 +311,7 @@ static DPLittleBar *DPMakeBar(NSView *title) {
         else NSBeep();
     });
     bar.profiles = DPMakeProfilesButton();
-    DPNameOpenButton(bar);
+    if (!DPNameOpenButton(bar) && DPLittleDiaProfiles().count > 1) bar.open.alphaValue = bar.profiles.alphaValue = 0;
     bar.address = DPMakeAddressView(title);
     bar.divider = DPMakeDivider();
     __weak DPLittleBar *weakBar = bar;
@@ -318,6 +322,7 @@ static DPLittleBar *DPMakeBar(NSView *title) {
         if (!live.title.window) return;
         DPUpdateButtons(live);
         if (DPNameOpenButton(live)) DPRelayoutLittleDiaBars();
+        DPRevealOpenButton(live);  // In case the page never says which profile it's in.
         DPRefreshAddressView(live.address);
         DPMatchPage(live.title.superview, DPLittleDiaPage(live.title.window));
     }];
@@ -438,6 +443,8 @@ void DPRelayoutLittleDiaBars(void) {
     for (NSView *bar in DPFindViews(DPDiaPopupBar)) {
         NSView *title = DPFindView(bar, ^BOOL(NSView *view) { return [view isKindOfClass:titleClass]; });
         if (!title) continue;
+        DPLittleBar *little = DPGet(title, &DPBarKey);
+        if (little) DPNameOpenButton(little);  // Called as soon as the page, and its profile, is known.
         NSValue *origin = DPGet(title, &DPDiaOriginKey), *size = DPGet(title, &DPDiaSizeKey);
         [title setFrameOrigin:origin ? origin.pointValue : title.frame.origin];
         [title setFrameSize:size ? size.sizeValue : title.frame.size];
