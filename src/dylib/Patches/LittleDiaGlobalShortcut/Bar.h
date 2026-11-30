@@ -2,7 +2,7 @@
 #import "Patches/LittleDia/LittleDia.h"
 #import "Commands/GroupTabs/GroupTabs.h"
 
-extern DPPatch DPLittleDiaGlobalShortcut, DPLittleDiaFloatingBar;
+extern DPPatch DPLittleDiaGlobalShortcut;
 
 @interface DPBarItem : NSObject
 @property (nonatomic, copy) NSString *title, *detail, *symbol;
@@ -13,6 +13,7 @@ extern DPPatch DPLittleDiaGlobalShortcut, DPLittleDiaFloatingBar;
 // Bar.m
 void DPToggleFloatingBar(void);
 void DPCloseFloatingBar(void);
+BOOL DPFloatingBarVisible(void);
 
 // SiteSearch.m: engines are {name, keyword, host, url (with {searchTerms})}.
 NSDictionary *DPBarEngineFor(NSString *typed, NSString *completed);

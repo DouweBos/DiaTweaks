@@ -562,3 +562,5 @@ void DPToggleFloatingBar(void) {
 }
 
 void DPCloseFloatingBar(void) { [gBar close]; }
+
+BOOL DPFloatingBarVisible(void) { return gBar.visible; }

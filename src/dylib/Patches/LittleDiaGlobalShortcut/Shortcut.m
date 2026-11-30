@@ -31,16 +31,8 @@ static UInt32 DPCarbonModifiers(NSEventModifierFlags flags) {
 
 static void DPOpenLittleDiaFromAnywhere(void) {
     if (!DPLittleDia.on || !DPLittleDiaReady()) return NSBeep();
-    if (DPLittleDiaFloatingBar.on) {
-        DPToggleFloatingBar();
-    } else if (DPLittleDiaLauncher.on) {
-        // The launcher is a panel that doesn't activate Dia on its own; bring Dia forward so it takes typing.
-        if (!DPLittleDiaLauncherVisible()) [NSApp activateIgnoringOtherApps:YES];
-        DPToggleLittleDiaLauncher();
-    } else {
-        // Little Dia activates Dia itself once its window appears.
-        DPOpenBlankLittleDia();
-    }
+    if (DPLittleDiaLauncher.on) DPToggleLittleDiaLauncher();
+    else DPOpenBlankLittleDia();  // Little Dia activates Dia itself once its window appears.
 }
 
 static OSStatus DPHotKeyPressed(EventHandlerCallRef next, EventRef event, void *data) {
@@ -81,7 +73,19 @@ static void DPSync(void) {
     else DPUnregister();
 }
 
+static const DPSetting DPBarSettings[] = {{DPSettingString, @"littleDiaCustomSites", .problem = DPBarCustomSitesProblem}, {0}};
+
+// The floating bar replaces upstream's launcher, so Ask Where to Go First shows it and carries its settings.
+static void DPReplaceLauncher(void) {
+    DPLittleDiaLauncherReplacement = (DPLittleDiaLauncherHooks){DPToggleFloatingBar, DPCloseFloatingBar, DPFloatingBarVisible};
+    DPLittleDiaLauncher.detail = @"Show a command bar with suggestions and site search when you press ⌥⌘N, over whatever app you’re in, "
+                                 @"instead of opening an empty Little Dia window first. Picking a result grows it into Little Dia.";
+    DPLittleDiaLauncher.settings = DPBarSettings;
+    DPLittleDiaLauncher.rows = DPBarCustomSitesRows;
+}
+
 static void DPInstallGlobalShortcut(void) {
+    DPReplaceLauncher();
     DPOnLaunch(^{
         gLaunched = YES;
         DPSync();
@@ -118,23 +122,4 @@ DP_PATCH(DPLittleDiaGlobalShortcut) {
     .install = DPInstallGlobalShortcut,
     .apply = DPApplyGlobalShortcut,
     .verify = DPVerifyGlobalShortcut,
-};
-
-static void DPApplyFloatingBar(DPPatch *patch) {
-    if (!patch->on) DPCloseFloatingBar();
-}
-
-DP_PATCH(DPLittleDiaFloatingBar) {
-    .key = @"littleDiaFloatingBar",
-    .defaultOn = YES,
-    .title = @"Float Over the Current App",
-    .detail = @"The global shortcut shows a command bar with suggestions and site search over whatever app you’re in. Picking a result grows it into Little Dia.",
-    .symbol = @"magnifyingglass",
-    .tint = @"systemMintColor",
-    .order = 104,
-    .section = @"Links",
-    .requires = @"littleDiaGlobalShortcut",
-    .settings = DPSettingList({DPSettingString, @"littleDiaCustomSites", .problem = DPBarCustomSitesProblem}),
-    .rows = DPBarCustomSitesRows,
-    .apply = DPApplyFloatingBar,
 };
