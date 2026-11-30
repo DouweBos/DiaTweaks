@@ -49,6 +49,14 @@ id DPLittleDiaPage(NSWindow *window);
 void DPInstallLittleDiaWindows(void);
 void DPRefreshLittleDiaWindows(void);
 void DPPromoteLittleDiaWindow(NSWindow *window);
+// Fork hooks, see FORK.md.
+NSString *DPLittleDiaAddressKey(id address);
+NSString *DPLittleDiaOpenedLink(NSWindow *window);
+BOOL DPLittleDiaPromoted(NSWindow *window);
+BOOL DPLittleDiaLive(NSWindow *window);  // Still a Little Dia window: not closed or opened in Dia.
+void DPShowLittleDiaAgain(NSWindow *window, NSDictionary *noted);
+extern BOOL (*DPReuseLittleDiaWindow)(NSURL *url, NSDictionary *noted);  // YES if it showed an open window instead.
+extern BOOL (*DPLittleDiaSkipsLink)(NSURL *url);  // YES sends a link from another app to Dia as usual.
 
 void DPInstallLittleDiaOver(void);
 void DPSyncLittleDiaOver(void);

@@ -2,6 +2,9 @@
 #import "Patches/HideToolbar/HideToolbar.h"
 #import <Carbon/Carbon.h>
 
+BOOL (*DPReuseLittleDiaWindow)(NSURL *url, NSDictionary *noted);
+BOOL (*DPLittleDiaSkipsLink)(NSURL *url);
+
 static BOOL DPOnScreens(NSRect frame, NSArray<NSValue *> *screens) {
     if (NSIsEmptyRect(frame)) return NO;
     for (NSValue *screen in screens)
@@ -73,6 +76,7 @@ static BOOL DPOpenFramed(NSURL *url, NSRect frame, NSDictionary *noted, void (^m
 }
 
 static BOOL DPOpenInLittleDia(NSURL *url, NSDictionary *noted, void (^missed)(void), void (^claimed)(NSWindow *window)) {
+    if (DPReuseLittleDiaWindow && !claimed && DPReuseLittleDiaWindow(url, noted)) return YES;
     return DPOpenFramed(url, DPLittleDiaFrame(), noted, missed, claimed);
 }
 
@@ -109,12 +113,20 @@ static NSAppleEventDescriptor *DPGetURLEvent(NSURL *url) {
     return event;
 }
 
+static NSArray<NSURL *> *DPSkippedLinks(NSArray<NSURL *> *urls) {
+    if (!DPLittleDiaSkipsLink) return @[];
+    return [urls filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSURL *url, id bindings) { return DPLittleDiaSkipsLink(url); }]];
+}
+
 static void DPOpenURLEvents_handle(id self, SEL _cmd, NSAppleEventDescriptor *event, NSAppleEventDescriptor *reply) {
     NSArray<NSURL *> *urls = DPLittleDia.on && !DPLittleDiaFollowRules.on ? DPLittleDiaLinks(event) : nil;
-    if (!urls.count) return DPCallOriginal(DPOpenURLEvents_handle, self, event, reply);
+    NSArray<NSURL *> *skipped = DPSkippedLinks(urls);
+    if (skipped.count == urls.count) return DPCallOriginal(DPOpenURLEvents_handle, self, event, reply);
+    for (NSURL *url in skipped) DPCallOriginal(DPOpenURLEvents_handle, self, DPGetURLEvent(url), [NSAppleEventDescriptor nullDescriptor]);
+    urls = [urls filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"NOT (SELF IN %@)", skipped]];
     DPLinkArrived();
     NSDictionary *noted = DPNoteStackForLink();
-    NSAppleEventDescriptor *kept = urls.count == 1 ? [event copy] : nil;  // The event is the system's and is gone once this returns.
+    NSAppleEventDescriptor *kept = urls.count == 1 && !skipped.count ? [event copy] : nil;  // The event is the system's and is gone once this returns.
     for (NSURL *url in urls) {
         NSAppleEventDescriptor *fallback = kept ?: DPGetURLEvent(url);
         DPOpenWhenReady(url, noted, ^{
@@ -130,7 +142,8 @@ static void DPAppDelegate_openURLs(id self, SEL _cmd, NSApplication *app, NSArra
         || DPIsFromSelf(NSAppleEventManager.sharedAppleEventManager.currentAppleEvent))
         return DPCallOriginal(DPAppDelegate_openURLs, self, app, urls);
     NSMutableArray<NSURL *> *web = [NSMutableArray array], *other = [NSMutableArray array];
-    for (NSURL *url in urls) [(DPIsWebURL(url) ? web : other) addObject:url];
+    NSArray<NSURL *> *skipped = DPSkippedLinks(urls);
+    for (NSURL *url in urls) [(DPIsWebURL(url) && ![skipped containsObject:url] ? web : other) addObject:url];
     if (!web.count) return DPCallOriginal(DPAppDelegate_openURLs, self, app, urls);
     if (other.count) DPCallOriginal(DPAppDelegate_openURLs, self, app, other);
     else DPLinkArrived();
