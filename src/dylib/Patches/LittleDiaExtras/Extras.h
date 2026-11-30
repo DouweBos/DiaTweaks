@@ -2,7 +2,7 @@
 #import "Patches/LittleDia/LittleDia.h"
 #import "Commands/GroupTabs/GroupTabs.h"
 
-extern DPPatch DPLittleDiaModifierClick, DPLittleDiaTabSites, DPLittleDiaSiteProfiles;
+extern DPPatch DPLittleDiaModifierClick, DPLittleDiaTabSites, DPLittleDiaSiteProfiles, DPLittleDiaAutoClose, DPLittleDiaReopen;
 
 // TextList.m: a Settings box of one entry per line, saved as text under `key`.
 NSString *DPTextListText(NSString *key);
@@ -16,3 +16,6 @@ NSString *DPSiteProblem(NSString *site);
 // Little Dia additions with no switch of their own; installed with Sites That Open as Tabs.
 void DPInstallLittleDiaReuse(void);
 void DPInstallLittleDiaDockMenu(void);
+
+// AutoClose.m
+void DPNoteClosedLittleDia(NSWindow *window);
