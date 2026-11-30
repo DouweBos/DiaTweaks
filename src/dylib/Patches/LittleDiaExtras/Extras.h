@@ -2,7 +2,7 @@
 #import "Patches/LittleDia/LittleDia.h"
 #import "Commands/GroupTabs/GroupTabs.h"
 
-extern DPPatch DPLittleDiaModifierClick, DPLittleDiaTabSites;
+extern DPPatch DPLittleDiaModifierClick, DPLittleDiaTabSites, DPLittleDiaSiteProfiles;
 
 // TextList.m: a Settings box of one entry per line, saved as text under `key`.
 NSString *DPTextListText(NSString *key);

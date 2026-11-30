@@ -57,6 +57,8 @@ BOOL DPLittleDiaLive(NSWindow *window);  // Still a Little Dia window: not close
 void DPShowLittleDiaAgain(NSWindow *window, NSDictionary *noted);
 extern BOOL (*DPReuseLittleDiaWindow)(NSURL *url, NSDictionary *noted);  // YES if it showed an open window instead.
 extern BOOL (*DPLittleDiaSkipsLink)(NSURL *url);  // YES sends a link from another app to Dia as usual.
+extern NSString *(*DPLittleDiaProfileForLink)(NSString *url);  // The profile to open the link's window in, or nil.
+extern void (*DPLittleDiaChoseProfile)(NSString *url, NSString *profile);
 
 void DPInstallLittleDiaOver(void);
 void DPSyncLittleDiaOver(void);
