@@ -8,6 +8,7 @@ static NSMutableArray<NSDictionary *> *DPExpected;
 static NSMutableArray *DPPendingPages;
 static NSPointerArray *DPWindowsAwaitingPage;
 static NSMapTable *DPLittleWindowsByPage;
+BOOL (*DPPrepareLittleDiaWindow)(NSWindow *window, BOOL little);
 
 static void DPSetLittlePage(NSWindow *window, id page) {
     DPSet(window, &DPPageKey, page);
@@ -136,9 +137,10 @@ static void DPClaim(NSWindow *window) {
     if (!DPExpected.count) [DPPendingPages removeAllObjects];
     NSRect frame = [link[@"frame"] rectValue];
     DPSet(window, &DPOpenedKey, link[@"frame"]);
+    BOOL stays = DPPrepareLittleDiaWindow && DPPrepareLittleDiaWindow(window, YES);
     [window setFrame:frame display:YES];
     [window makeKeyAndOrderFront:nil];
-    [NSApp activateIgnoringOtherApps:YES];
+    if (!stays) [NSApp activateIgnoringOtherApps:YES];
     DPRestoreStack(window, noted);
     // Chromium re-sizes and re-focuses ~300 ms later; reassert frame, stack order, and page focus.
     __weak NSWindow *weakWindow = window;
@@ -224,13 +226,17 @@ BOOL DPLittleDiaLive(NSWindow *window) { return DPIsLittleDiaWindow(window) && !
 void DPShowLittleDiaAgain(NSWindow *window, NSDictionary *noted) {
     if ([noted[@"source"] intValue]) DPSet(window, &DPSourceKey, noted[@"source"]);
     if (window.miniaturized) [window deminiaturize:nil];
+    BOOL stays = DPPrepareLittleDiaWindow && DPPrepareLittleDiaWindow(window, YES);
     [window makeKeyAndOrderFront:nil];
-    [NSApp activateIgnoringOtherApps:YES];
+    if (!stays) [NSApp activateIgnoringOtherApps:YES];
     DPRestoreStack(window, noted);
     DPFocusPage(window);
 }
 
-void DPPromoteLittleDiaWindow(NSWindow *window) { DPSet(window, &DPPromotedKey, @YES); }
+void DPPromoteLittleDiaWindow(NSWindow *window) {
+    DPSet(window, &DPPromotedKey, @YES);
+    if (DPPrepareLittleDiaWindow) DPPrepareLittleDiaWindow(window, NO);
+}
 
 static void DPShowMainWindow(void) {
     for (NSWindow *window in NSApp.orderedWindows)
