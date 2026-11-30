@@ -62,7 +62,7 @@ Resolving conflicts:
 - Only change the fork's own commits. Upstream's side wins everywhere else, except the lines the fork deliberately changes.
 - Known hotspots:
   - the release, compare and catalog URLs in `src/diapatch/main.m`, `src/dylib/Local/Catalog.m` and `src/dylib/Updates/Updates.m` must stay on `DouweBos/DiaTweaks`
-  - the `DPPrepareLittleDiaWindow` hook in `src/dylib/Patches/LittleDia/Window.m` and `LittleDia.h`: keep both calls (in `DPClaim` before the window is shown, and in `DPPromoteLittleDiaWindow`)
+  - the `DPPrepareLittleDiaWindow` hook in `src/dylib/Patches/LittleDia/Window.m` and `LittleDia.h`: keep both calls (in `DPClaim` before the window is shown, where its result skips `activateIgnoringOtherApps`, and in `DPPromoteLittleDiaWindow`)
   - `-framework Carbon` on the dylib link line in `Makefile`
   - the tweak and row counts in `tests/settings-cleanup.m` and `tests/local-tweaks.m`: recompute them from the new upstream counts plus the fork's 6 patches and 2 top-level rows, rather than picking a side
   - the fork's options in `.github/ISSUE_TEMPLATE/bug.yml`

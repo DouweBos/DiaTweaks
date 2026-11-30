@@ -8,7 +8,7 @@ Releases are tagged `vMAJOR.MINOR.PATCH.BUILD`: the upstream release the fork is
 ## What the fork changes
 
 - Updates, release notes and the optional-tweak catalog come from this fork. The wiki and bug reports still go to upstream.
-- `src/dylib/Patches/LittleDia/Window.m` calls `DPPrepareLittleDiaWindow` when a Little Dia window opens or becomes a normal window; Open Over Full-Screen Apps sets it.
+- `src/dylib/Patches/LittleDia/Window.m` calls `DPPrepareLittleDiaWindow` when a Little Dia window opens or becomes a normal window, and skips activating Dia when it returns YES; Open Over Full-Screen Apps sets it.
 - Built-in tweaks:
 
 | Folder in `src/dylib/Patches/` | Switch in Dia → Settings → Patches | What it does |
