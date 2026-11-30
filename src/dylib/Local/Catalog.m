@@ -2,7 +2,7 @@
 
 static NSURL *DPCatalogBase(void) {
     const char *override = getenv("DIAPATCH_CATALOG_URL");
-    if (!override || !*override) return [NSURL URLWithString:@"https://raw.githubusercontent.com/JaceThings/DiaTweaks/main/tweaks/"];
+    if (!override || !*override) return [NSURL URLWithString:@"https://raw.githubusercontent.com/DouweBos/DiaTweaks/main/tweaks/"];
     NSString *text = @(override);
     if (![text hasPrefix:@"http://"] && ![text hasPrefix:@"https://"] && ![text hasPrefix:@"file://"]) return [NSURL fileURLWithPath:text isDirectory:YES];
     return [NSURL URLWithString:[text hasSuffix:@"/"] ? text : [text stringByAppendingString:@"/"]];
