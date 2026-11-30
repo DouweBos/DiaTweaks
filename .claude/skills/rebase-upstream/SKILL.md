@@ -93,4 +93,5 @@ Report: old base → new base (tag, sha, age), the review table, the conflicts a
 Then ask before each of these, separately:
 - `git push --force-with-lease origin main`
 - `./install.sh` (and `make test`)
+- tagging a release: `v<upstream version>.<build>`, where build restarts at 1 on a new upstream version and goes up by one otherwise (`git tag -l 'v*.*.*.*'`). Push the tag, wait for the Release workflow's draft, write its notes, then `gh release edit <tag> --draft=false`
 - deleting the `backup/pre-rebase-*` branch

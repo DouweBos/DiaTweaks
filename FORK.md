@@ -3,6 +3,8 @@
 A fork of [JaceThings/DiaTweaks](https://github.com/JaceThings/DiaTweaks) with a few extra tweaks built in.
 `main` is an upstream commit with this fork's commits on top. It's rebased, never merged; `.upstream-base` records the upstream commit.
 
+Releases are tagged `vMAJOR.MINOR.PATCH.BUILD`: the upstream release the fork is based on, plus a build number for the fork's releases on top of it, starting at 1 for each new upstream version. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds `DiaTweaks.zip` into a draft release; publish the draft to offer it to `diatweaks update`.
+
 ## What the fork changes
 
 - Updates, release notes and the optional-tweak catalog come from this fork. The wiki and bug reports still go to upstream.
