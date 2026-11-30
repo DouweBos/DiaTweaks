@@ -133,5 +133,7 @@ DP_PATCH(DPLittleDiaFloatingBar) {
     .order = 104,
     .section = @"Links",
     .requires = @"littleDiaGlobalShortcut",
+    .settings = DPSettingList({DPSettingString, @"littleDiaCustomSites", .problem = DPBarCustomSitesProblem}),
+    .rows = DPBarCustomSitesRows,
     .apply = DPApplyFloatingBar,
 };

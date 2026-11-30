@@ -66,6 +66,13 @@ void DPBarSuggest(NSString *typed, BOOL preventInline, BOOL fresh, DPBarResults 
     });
 }
 
+// Dia's onboarding pages land in history and would otherwise top the list.
+static BOOL DPBarIsPromoHost(NSString *host) {
+    for (NSString *promo in @[@"diabrowser.com", @"arc.net"])
+        if ([host isEqualToString:promo] || [host hasSuffix:[@"." stringByAppendingString:promo]]) return YES;
+    return NO;
+}
+
 void DPBarTopSites(DPBarResults done) {
     id history = DPValueForKey(DPBarContext(), @"history");
     SEL sel = NSSelectorFromString(@"getTopSitesFromHistory:");
@@ -75,6 +82,7 @@ void DPBarTopSites(DPBarResults done) {
         for (id site in [sites isKindOfClass:NSArray.class] ? sites : @[]) {
             NSURL *url = DPValueForKey(site, @"url");
             if (![url isKindOfClass:NSURL.class] || !([url.scheme isEqualToString:@"https"] || [url.scheme isEqualToString:@"http"])) continue;
+            if (DPBarIsPromoHost(DPBarHost(url))) continue;
             DPBarItem *item = [DPBarItem new];
             item.url = url;
             item.title = DPString(site, @"title").length ? DPString(site, @"title") : DPBarHost(url);

@@ -19,6 +19,12 @@ NSDictionary *DPBarEngineFor(NSString *typed, NSString *completed);
 NSDictionary *DPBarEngineWithKeyword(NSString *keyword);
 NSURL *DPBarEngineURL(NSDictionary *engine, NSString *terms);
 
+// CustomSites.m
+extern NSString *const DPBarCustomSitesKey;
+NSArray<NSDictionary *> *DPBarCustomEngines(void);
+NSString *DPBarCustomSitesProblem(NSString *text);
+NSArray<NSView *> *DPBarCustomSitesRows(void);
+
 // Suggestions.m
 typedef void (^DPBarResults)(NSArray<DPBarItem *> *items, NSString *inlineCompletion);
 void DPBarSuggest(NSString *typed, BOOL preventInline, BOOL fresh, DPBarResults done);

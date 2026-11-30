@@ -43,12 +43,13 @@ static NSArray<NSDictionary *> *DPDiaEngines(void) {
     return found;
 }
 
-// Dia's engines win over the built-in ones for the same site.
+// The user's sites win over Dia's engines, which win over the built-in ones for the same site.
 static NSArray<NSDictionary *> *DPBarEngines(void) {
-    NSMutableArray *engines = [DPDiaEngines() mutableCopy];
-    NSSet *hosts = [NSSet setWithArray:[engines valueForKey:@"host"]];
-    for (NSDictionary *engine in DPBuiltInEngines())
-        if (![hosts containsObject:engine[@"host"]]) [engines addObject:engine];
+    NSMutableArray *engines = [NSMutableArray new];
+    NSMutableSet *hosts = [NSMutableSet new];
+    for (NSArray *source in @[ DPBarCustomEngines(), DPDiaEngines(), DPBuiltInEngines() ])
+        for (NSDictionary *engine in source)
+            if (![hosts containsObject:engine[@"host"]]) [hosts addObject:engine[@"host"]], [engines addObject:engine];
     return engines;
 }
 
