@@ -542,6 +542,10 @@ int main(int argc, const char *argv[]) {
         expect(![keys containsObject:@"myPR"], @"a local patch is not in the manifest");
 
         [NSFileManager.defaultManager removeItemAtPath:gLocal error:NULL];
+        expect(stateItem(@"MyTweak") != nil, @"the state still lists a tweak before its folder is emptied");
+        DPLocalReset();
+        DPLoadPatches();
+        expect(stateItem(@"MyTweak") == nil, @"loading with no local tweaks clears them from the state file");
         setenv("DIAPATCH_DYLIB_UUID", "pch-test", 1);
         NSString *cache = DPLocalCacheFolder(), *kept = [cache stringByAppendingPathComponent:@"bin/Kept-cafebabe.dylib"];
         NSString *staleStaging = [cache stringByAppendingPathComponent:@"staging/stale"], *freshStaging = [cache stringByAppendingPathComponent:@"staging/fresh"];
