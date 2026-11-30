@@ -38,6 +38,9 @@ NSString *DPLittleDiaNewWindowProblem(void);
 
 void DPShowLittleDiaLauncher(void);
 void DPToggleLittleDiaLauncher(void);
+// Set by a tweak that shows its own launcher in place of this one.
+typedef struct { void (*toggle)(void), (*hide)(void); BOOL (*visible)(void); } DPLittleDiaLauncherHooks;
+extern DPLittleDiaLauncherHooks DPLittleDiaLauncherReplacement;
 void DPHideLittleDiaLauncher(void);
 BOOL DPLittleDiaLauncherVisible(void);
 NSURL *DPLittleDiaSearchURL(NSString *text);

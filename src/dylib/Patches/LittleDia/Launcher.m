@@ -170,16 +170,25 @@ static DPLittleDiaLauncherController *DPLauncher;
 
 @end
 
-BOOL DPLittleDiaLauncherVisible(void) { return DPLauncher.panel.isVisible; }
+DPLittleDiaLauncherHooks DPLittleDiaLauncherReplacement;
+
+BOOL DPLittleDiaLauncherVisible(void) {
+    if (DPLittleDiaLauncherReplacement.visible) return DPLittleDiaLauncherReplacement.visible();
+    return DPLauncher.panel.isVisible;
+}
 
 void DPShowLittleDiaLauncher(void) { [[DPLittleDiaLauncherController shared] show]; }
 
 void DPToggleLittleDiaLauncher(void) {
+    if (DPLittleDiaLauncherReplacement.toggle) return DPLittleDiaLauncherReplacement.toggle();
     if (DPLittleDiaLauncherVisible()) [[DPLittleDiaLauncherController shared] close];
     else DPShowLittleDiaLauncher();
 }
 
-void DPHideLittleDiaLauncher(void) { [[DPLittleDiaLauncherController shared] close]; }
+void DPHideLittleDiaLauncher(void) {
+    if (DPLittleDiaLauncherReplacement.hide) return DPLittleDiaLauncherReplacement.hide();
+    [[DPLittleDiaLauncherController shared] close];
+}
 
 NSURL *DPLittleDiaSearchURL(NSString *text) {
     id browser = DPCommandBrowser();
