@@ -1,6 +1,8 @@
-# DiaTweaks
+# DiaTweaks (DouweBos fork)
 
 Small tweaks for [Dia](https://www.diabrowser.com) that stay in place when Dia updates.
+
+This is a fork of [JaceThings/DiaTweaks](https://github.com/JaceThings/DiaTweaks) with a few extra tweaks built in. It follows upstream releases once they're at least 7 days old and have passed a security review. [What the fork changes →](FORK.md)
 
 Unofficial and not affiliated with The Browser Company. Apple Silicon, macOS 14 or later.
 
@@ -42,7 +44,7 @@ Turn them on and off in **Dia → Settings → Patches**, or with the `diatweaks
    elif [ -e ~/DiaTweaks ]; then
      echo "~/DiaTweaks already exists but isn't a git clone. Move it aside (mv ~/DiaTweaks ~/DiaTweaks.old) and run this again." >&2; exit 1
    else
-     git clone --depth 1 https://github.com/JaceThings/DiaTweaks.git ~/DiaTweaks
+     git clone --depth 1 https://github.com/DouweBos/DiaTweaks.git ~/DiaTweaks
    fi) && ~/DiaTweaks/install.sh
    ```
 
@@ -66,7 +68,7 @@ Run `diatweaks` on its own for a menu, or:
 | `diatweaks resume` | Turns the tweaks back on as they were |
 | `diatweaks status` | Shows Dia's version, safe mode and which tweaks are on |
 | `diatweaks doctor` | Checks Dia, DiaTweaks' folder and local tweaks, tidies up stopped updates, and says how to fix the rest |
-| `diatweaks update` | Installs the latest DiaTweaks release and patches Dia again |
+| `diatweaks update` | Installs the latest DiaTweaks release and patches Dia again. This fork publishes no releases: see [Updating](#updating) |
 | `diatweaks update-dia` | Downloads a newer Dia and patches it |
 | `diatweaks export` | Saves your tweak switches and settings to `diatweaks-config.json` |
 | `diatweaks import diatweaks-config.json` | Loads tweak switches and settings from a file (`--replace` resets the rest) |
@@ -81,28 +83,24 @@ Have a tweak of your own that isn't in DiaTweaks? Drop a `.m` file, a GitHub pul
 
 ## Updating
 
-Dia's own updater is switched off. **Settings → Home → Software Update** checks for a new Dia and a new DiaTweaks release, downloads either one, and relaunches Dia to install it, like macOS's Software Update. Under **Automatic Updates**, pick for each of Dia and DiaTweaks: off, just show updates, download them, or download and install them when you quit (the default). A DiaTweaks you built from source with `install.sh` is never downloaded or replaced automatically: **Update Now** or `diatweaks update` installs the latest release, and automatic updates apply from then on.
+Dia's own updater is switched off. **Settings → Home → Software Update** checks for a new Dia, downloads it, and relaunches Dia to install it, like macOS's Software Update. Under **Automatic Updates**, pick: off, just show updates, download them, or download and install them when you quit (the default).
 
-- **Dia now:** `diatweaks update-dia`
-- **DiaTweaks now:** `diatweaks update`
-
-<details>
-<summary>Installed before <code>diatweaks</code> existed?</summary>
-
-Update once by hand, then use `diatweaks update` from then on:
+This fork doesn't publish releases, so **Software Update** and `diatweaks update` never find a new DiaTweaks. Update it from source instead. `main` is rebased onto upstream rather than merged, so reset to it instead of pulling:
 
 ```sh
-rm -rf /tmp/DiaTweaks && git clone --depth 1 https://github.com/JaceThings/DiaTweaks.git /tmp/DiaTweaks && /tmp/DiaTweaks/install.sh
+git -C ~/DiaTweaks fetch origin && git -C ~/DiaTweaks reset --hard origin/main && ~/DiaTweaks/install.sh
 ```
 
-</details>
+The reset throws away any changes you made in `~/DiaTweaks`.
+
+- **Dia now:** `diatweaks update-dia`
 
 ## FAQ
 
 <details>
 <summary><strong>Is it safe?</strong></summary>
 
-The first install is built on your Mac from this code, and updates are prebuilt downloads from this repo's GitHub releases, built there from the same code. It doesn't send anything about you anywhere. It goes online only to check for updates and to load the preview pictures in Settings. A few tweaks look at what's in Dia to work: Group Tabs by Domain reads your tabs' addresses, and Tidy Tabs gives your tab titles and addresses to Apple's on-device model, which runs on your Mac. The password tweaks pass messages between your password manager and its extension without reading them.
+DiaTweaks is built on your Mac from this code, both when you install it and when you update it. It doesn't send anything about you anywhere. It goes online only to check for updates and to load the preview pictures in Settings. A few tweaks look at what's in Dia to work: Group Tabs by Domain reads your tabs' addresses, and Tidy Tabs gives your tab titles and addresses to Apple's on-device model, which runs on your Mac. The password tweaks pass messages between your password manager and its extension without reading them.
 
 </details>
 
@@ -113,7 +111,7 @@ Patching Dia changes what protects it:
 
 - The patched Dia has no hardened runtime and loads `DiaPatches.dylib` from your Application Support folder, so other software running as you can change what it does.
 - The "DiaPatches Local Signing" certificate stays in your login keychain, and other software running as you can sign with it.
-- DiaTweaks updates are prebuilt downloads from this repo's GitHub releases. They're checked against the digest GitHub lists and aren't signed separately. To stop them installing when Dia quits, switch DiaTweaks away from Download and install on quit under **Automatic Updates**.
+- DiaTweaks updates are built from this fork's `main`. Upstream changes only reach it after the fork's security review.
 - The Passwords tweaks start the original Dia to reach Apple Passwords and 1Password, which only trust it: hidden for Allow 1Password, and in a small window behind the Touch ID prompt for Allow iCloud Passkeys.
 - Split TLS ClientHello, while it's on, runs Dia's network code inside Dia instead of its sandboxed helper, so a bug in that code reaches everything Dia can reach. Switch it off and relaunch Dia to get the helper back.
 - Dia's own updater is off. DiaTweaks looks for a new Dia when Dia opens or you open Software Update, so if you rarely quit Dia, security fixes can arrive late.

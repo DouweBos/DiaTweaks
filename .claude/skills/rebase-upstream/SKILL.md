@@ -65,6 +65,7 @@ Resolving conflicts:
   - `-framework Carbon` on the dylib link line in `Makefile`
   - the tweak and row counts in `tests/settings-cleanup.m` and `tests/local-tweaks.m`: recompute them from the new upstream counts plus the fork's 5 patches and 2 top-level rows, rather than picking a side
   - the fork's options in `.github/ISSUE_TEMPLATE/bug.yml`
+  - `README.md`: keep the fork's title and intro, the `DouweBos` clone URL, and its own Updating section and update notes in the FAQ; take upstream's wording everywhere else
 - If a conflict is in code you don't understand, or upstream changed an API the fork's patches use in a way you can't adapt cleanly, run `git rebase --abort` and report.
 
 Update `.upstream-base` (`commit=<target sha>`, `tag=<tag>`, `reason=`), then fold it into the fork's first commit:
