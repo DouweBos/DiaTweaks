@@ -449,8 +449,8 @@ NSUInteger DPLocalLoad(void) {
     NSArray<NSDictionary *> *items = DPLocalScan();
     if (!items.count) {
         // Otherwise `diatweaks local list` keeps showing the last tweaks removed from the folder.
-        NSDictionary *saved = DPLocalReadState();
-        if ([saved[@"items"] count] && !DPLocalUnreadable()) DPLocalSaved = DPLocalUpdateState(@[], saved);
+        DPLocalSaved = DPLocalReadState();
+        if ([DPLocalSaved[@"items"] count] && !DPLocalUnreadable()) DPLocalSaved = DPLocalUpdateState(@[], DPLocalSaved);
         return 0;
     }
     DPLocalTable = [NSMutableArray new];
