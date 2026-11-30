@@ -64,6 +64,7 @@ Resolving conflicts:
   - the release, compare and catalog URLs in `src/diapatch/main.m`, `src/dylib/Local/Catalog.m` and `src/dylib/Updates/Updates.m` must stay on `DouweBos/DiaTweaks`
   - the `DPLittleDiaLauncherReplacement` hooks in `src/dylib/Patches/LittleDia/Launcher.m` and `LittleDia.h`: `DPToggleLittleDiaLauncher`, `DPHideLittleDiaLauncher` and `DPLittleDiaLauncherVisible` must each defer to them first
   - the `DPPrepareLittleDiaWindow` hook in `src/dylib/Patches/LittleDia/Window.m` and `LittleDia.h`: keep both calls (in `DPClaim` before the window is shown, where its result skips `activateIgnoringOtherApps`, and in `DPPromoteLittleDiaWindow`)
+  - the Open in button in `src/dylib/Patches/LittleDia/Bar.m`: keep `DPRevealOpenButton`, the button hidden in `DPMakeBar` until it's named, and the `DPNameOpenButton` call in `DPRelayoutLittleDiaBars`
   - `-framework Carbon` on the dylib link line in `Makefile`
   - the tweak and row counts in `tests/settings-cleanup.m` and `tests/local-tweaks.m`: recompute them from the new upstream counts plus the fork's 5 patches and 2 top-level rows, rather than picking a side
   - the fork's options in `.github/ISSUE_TEMPLATE/bug.yml`

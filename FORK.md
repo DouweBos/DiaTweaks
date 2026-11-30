@@ -10,6 +10,7 @@ Releases are tagged `vMAJOR.MINOR.PATCH.BUILD`: the upstream release the fork is
 - Updates, release notes and the optional-tweak catalog come from this fork. The wiki and bug reports still go to upstream.
 - `src/dylib/Patches/LittleDia/Launcher.m` hands ⌥⌘N to `DPLittleDiaLauncherReplacement` when it's set; the fork's floating bar sets it, and takes over Ask Where to Go First's description and settings.
 - `src/dylib/Patches/LittleDia/Window.m` calls `DPPrepareLittleDiaWindow` when a Little Dia window opens or becomes a normal window, and skips activating Dia when it returns YES; Open Over Full-Screen Apps sets it.
+- `src/dylib/Patches/LittleDia/Bar.m` keeps the Open in button hidden until it knows the page's profile, so it never flashes "Open in Dia" first.
 - Built-in tweaks:
 
 | Folder in `src/dylib/Patches/` | Switch in Dia → Settings → Patches | What it does |
