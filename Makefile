@@ -576,6 +576,15 @@ check-settings-sidebar-fallback: build/settings-sidebar-fallback
 check: check-settings-sidebar-fallback
 .PHONY: check-settings-sidebar-fallback
 
+build/little-dia-extras: tests/little-dia-extras.m build/DiaPatches.dylib $(wildcard src/dylib/Patches/LittleDiaExtras/*.h src/dylib/Patches/LittleDiaGlobalShortcut/*.h) | build
+	clang $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/dylib -framework AppKit -framework QuartzCore -o $@ tests/little-dia-extras.m build/DiaPatches.dylib -Wl,-rpath,@loader_path/..
+
+check-little-dia-extras: build/little-dia-extras
+	build/little-dia-extras
+
+check: check-little-dia-extras
+.PHONY: check-little-dia-extras
+
 build/config-portability: tests/config-portability.m build/DiaPatches.dylib $(wildcard src/dylib/StdPatch/*.h src/dylib/Settings/*.h) | build
 	clang $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/dylib -framework AppKit -framework QuartzCore -o $@ tests/config-portability.m build/DiaPatches.dylib -Wl,-rpath,@loader_path/..
 

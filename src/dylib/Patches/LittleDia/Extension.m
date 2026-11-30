@@ -185,8 +185,25 @@ BOOL DPLittleDiaReady(void) {
     return gReadyCache != 0;
 }
 
+NSString *(*DPLittleDiaProfileForLink)(NSString *url);
+
+// Fork: a profile's own window opens the link, so its window is in that profile; nil if none is open and ready.
+static id DPLittleDiaBrowserInProfile(NSString *profile) {
+    NSMutableArray<NSWindow *> *windows = [DPPutAwayWindows() mutableCopy];
+    [windows addObjectsFromArray:NSApp.orderedWindows];
+    for (NSWindow *window in windows) {
+        if (DPIsLittleDiaWindow(window)) continue;
+        id browser = DPBrowserOfWindow(window);
+        id context = [browser respondsToSelector:@selector(context)] ? DPMsg(browser, @selector(context)) : nil;
+        id name = [context respondsToSelector:@selector(userVisibleName)] ? DPText(DPMsg(context, @selector(userVisibleName))) : nil;
+        if ([name isEqual:profile] && DPBrowserReady(browser)) return browser;
+    }
+    return nil;
+}
+
 BOOL DPSendToLittleDia(NSDictionary *request) {
-    id browser = DPLittleDiaBrowser(YES);
+    NSString *profile = DPLittleDiaProfileForLink && [request[@"action"] isEqual:@"open"] ? DPLittleDiaProfileForLink(request[@"url"]) : nil;
+    id browser = (profile ? DPLittleDiaBrowserInProfile(profile) : nil) ?: DPLittleDiaBrowser(YES);
     if (!browser) return NO;
     NSData *json = [NSJSONSerialization dataWithJSONObject:request options:0 error:nil];
     NSString *text = json ? [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding] : nil;

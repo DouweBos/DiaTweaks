@@ -358,11 +358,27 @@ static DPBar *gBar;
         return;
     }
 
+    NSString *answer = DPBarCalculate(typed);
+    DPBarItem *calculation = nil;
+    if (answer) {
+        calculation = [DPBarItem new];
+        calculation.title = [@"= " stringByAppendingString:answer];
+        calculation.detail = @"Copy";
+        calculation.symbol = @"equal.circle";
+        calculation.clipboardText = answer;
+        self.items = @[ calculation ];
+    }
     DPBarSuggest(typed, preventInline, fresh, ^(NSArray<DPBarItem *> *items, NSString *inlineCompletion) {
         DPBar *bar = weakSelf;
         if (!bar || generation != bar.generation) return;
+        if (calculation) {
+            // Dia suggests "2+2 = 4" too, but as a search; the answer row already says it.
+            NSString *same = [@" = " stringByAppendingString:answer];
+            NSPredicate *notSame = [NSPredicate predicateWithBlock:^BOOL(DPBarItem *item, id bindings) { return ![item.title hasSuffix:same]; }];
+            items = [@[ calculation ] arrayByAddingObjectsFromArray:[items filteredArrayUsingPredicate:notSame]];
+        }
         NSTextView *editor = (NSTextView *)bar.field.currentEditor;
-        if (!preventInline && inlineCompletion && [editor.string isEqualToString:typed]) {
+        if (!preventInline && !calculation && inlineCompletion && [editor.string isEqualToString:typed]) {
             editor.string = [typed stringByAppendingString:inlineCompletion];
             editor.selectedRange = NSMakeRange(typed.length, inlineCompletion.length);
         }
@@ -453,6 +469,11 @@ static DPBar *gBar;
 }
 
 - (void)openRow:(NSUInteger)index {
+    if (!self.morphing && index < self.items.count && self.items[index].clipboardText) {
+        [NSPasteboard.generalPasteboard clearContents];
+        [NSPasteboard.generalPasteboard setString:self.items[index].clipboardText forType:NSPasteboardTypeString];
+        return [self close];
+    }
     if (self.morphing || index >= self.items.count || !self.items[index].url) return;
     [self morphInto:self.items[index].url];
 }

@@ -44,8 +44,18 @@ static NSDate *gActivatedOverFullScreen, *gLinkOverFullScreen;
 
 static BOOL DPLinkOverFullScreen(void) { return gLinkOverFullScreen && gLinkOverFullScreen.timeIntervalSinceNow > -DPLittleDiaWait; }
 
-static void DPLinkArriving(BOOL fromSelf) {
-    if (fromSelf || !DPLittleDia.on || !DPLittleDiaOverFullScreen.on || DPLittleDiaFollowRules.on || (NSEvent.modifierFlags & NSEventModifierFlagOption)) return;
+// Links that skip Little Dia open as tabs in Dia's own Space, so nothing to keep over the full-screen app.
+static BOOL DPAllSkipped(NSArray<NSString *> *links) {
+    if (!DPLittleDiaSkipsLink || !links.count) return NO;
+    for (NSString *link in links) {
+        NSURL *url = [NSURL URLWithString:link];
+        if (!url || !DPLittleDiaSkipsLink(url)) return NO;
+    }
+    return YES;
+}
+
+static void DPLinkArriving(BOOL fromSelf, NSArray<NSString *> *links) {
+    if (fromSelf || DPAllSkipped(links) || !DPLittleDia.on || !DPLittleDiaOverFullScreen.on || DPLittleDiaFollowRules.on || (NSEvent.modifierFlags & NSEventModifierFlagOption)) return;
     if (!gActivatedOverFullScreen || gActivatedOverFullScreen.timeIntervalSinceNow < -0.5 || !gReturnTo || gReturnTo.terminated) return;
     gActivatedOverFullScreen = nil;
     gLinkOverFullScreen = [NSDate date];
@@ -54,14 +64,20 @@ static void DPLinkArriving(BOOL fromSelf) {
 }
 
 static void DPOpenURLEvents_handle(id self, SEL _cmd, NSAppleEventDescriptor *event, NSAppleEventDescriptor *reply) {
-    if (event.eventClass == kInternetEventClass && event.eventID == kAEGetURL)
-        DPLinkArriving([event attributeDescriptorForKeyword:keySenderPIDAttr].int32Value == getpid());
+    if (event.eventClass == kInternetEventClass && event.eventID == kAEGetURL) {
+        NSAppleEventDescriptor *direct = [event paramDescriptorForKeyword:keyDirectObject];
+        NSMutableArray<NSString *> *links = [NSMutableArray array];
+        if (direct.descriptorType == typeAEList)
+            for (NSInteger i = 1; i <= direct.numberOfItems; i++) [links addObject:[direct descriptorAtIndex:i].stringValue ?: @""];
+        else if (direct.stringValue) [links addObject:direct.stringValue];
+        DPLinkArriving([event attributeDescriptorForKeyword:keySenderPIDAttr].int32Value == getpid(), links);
+    }
     DPCallOriginal(DPOpenURLEvents_handle, self, event, reply);
 }
 
 static void DPAppDelegate_openURLs(id self, SEL _cmd, NSApplication *app, NSArray<NSURL *> *urls) {
     NSAppleEventDescriptor *event = NSAppleEventManager.sharedAppleEventManager.currentAppleEvent;
-    DPLinkArriving(event && [event attributeDescriptorForKeyword:keySenderPIDAttr].int32Value == getpid());
+    DPLinkArriving(event && [event attributeDescriptorForKeyword:keySenderPIDAttr].int32Value == getpid(), [urls valueForKey:@"absoluteString"]);
     DPCallOriginal(DPAppDelegate_openURLs, self, app, urls);
 }
 

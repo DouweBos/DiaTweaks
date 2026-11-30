@@ -2,7 +2,7 @@
 #import "Commands/GroupTabs/GroupTabs.h"
 #import <objc/message.h>
 
-static char DPLittleKey, DPNotLittleKey, DPPageKey, DPChromeKey, DPSourceKey, DPPromotedKey, DPClosedKey, DPOpenedKey, DPProfileKey, DPAwaitedKey;
+static char DPLittleKey, DPNotLittleKey, DPPageKey, DPChromeKey, DPSourceKey, DPPromotedKey, DPClosedKey, DPOpenedKey, DPProfileKey, DPAwaitedKey, DPLinkKey;
 
 static NSMutableArray<NSDictionary *> *DPExpected;
 static NSMutableArray *DPPendingPages;
@@ -124,6 +124,7 @@ static void DPClaim(NSWindow *window) {
     NSDictionary *link = DPExpected[at], *noted = link[@"noted"];
     [DPExpected removeObjectAtIndex:at];
     DPSet(window, &DPLittleKey, @YES);
+    DPSet(window, &DPLinkKey, link[@"key"]);
     if ([noted[@"source"] intValue]) DPSet(window, &DPSourceKey, noted[@"source"]);
     if (pageAt != NSNotFound) {
         DPSetLittlePage(window, DPPendingPages[pageAt]);
@@ -214,6 +215,22 @@ static NSInteger DPPage_decidePolicy(id self, SEL _cmd, id page, id action) {
     DPStayingLink *staying = [DPStayingLink alloc];
     staying.action = action;
     return DPCallOriginal(DPPage_decidePolicy, self, page, staying);
+}
+
+NSString *DPLittleDiaAddressKey(id address) { return DPAddressKey(address); }
+NSString *DPLittleDiaOpenedLink(NSWindow *window) { return DPGet(window, &DPLinkKey); }
+BOOL DPLittleDiaPromoted(NSWindow *window) { return DPGet(window, &DPPromotedKey) != nil; }
+BOOL DPLittleDiaLive(NSWindow *window) { return DPIsLittleDiaWindow(window) && !DPGet(window, &DPPromotedKey) && !DPGet(window, &DPClosedKey); }
+
+// Fork: brings back an open Little Dia window for a link that arrives again, as if it had just opened.
+void DPShowLittleDiaAgain(NSWindow *window, NSDictionary *noted) {
+    if ([noted[@"source"] intValue]) DPSet(window, &DPSourceKey, noted[@"source"]);
+    if (window.miniaturized) [window deminiaturize:nil];
+    BOOL stays = DPPrepareLittleDiaWindow && DPPrepareLittleDiaWindow(window, YES);
+    [window makeKeyAndOrderFront:nil];
+    if (!stays) [NSApp activateIgnoringOtherApps:YES];
+    DPRestoreStack(window, noted);
+    DPFocusPage(window);
 }
 
 void DPPromoteLittleDiaWindow(NSWindow *window) {

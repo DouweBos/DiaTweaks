@@ -216,6 +216,7 @@ static void DPShowProfiles(NSButton *button) {
     NSMenu *menu = [NSMenu new];
     [DPLittleDiaProfiles() enumerateObjectsUsingBlock:^(NSString *name, NSUInteger i, BOOL *stop) {
         NSMenuItem *item = DPMenuItem(name, ^{
+            if (DPLittleDiaChoseProfile) DPLittleDiaChoseProfile(DPLittleDiaURL(window), name);
             DPBringBackPutAway(window);
             DPOpenInProfile(DPLittleDiaURL(window), i, ^(BOOL opened) {
                 if (!opened) return NSBeep();
@@ -243,6 +244,8 @@ static NSButton *DPMakeProfilesButton(void) {
 @implementation DPLittleBar
 - (void)dealloc { [_timer invalidate]; }
 @end
+
+void (*DPLittleDiaChoseProfile)(NSString *url, NSString *profile);
 
 static char DPBarKey, DPHiddenByUsKey, DPDiaOriginKey, DPDiaSizeKey;
 static const CGFloat DPAddressHeight = 30;

@@ -5,7 +5,7 @@
 extern DPPatch DPLittleDiaGlobalShortcut;
 
 @interface DPBarItem : NSObject
-@property (nonatomic, copy) NSString *title, *detail, *symbol;
+@property (nonatomic, copy) NSString *title, *detail, *symbol, *clipboardText;  // clipboardText: Return copies it instead of opening a page.
 @property (nonatomic, strong) NSURL *url;
 @property (nonatomic, strong) NSImage *icon;
 @end
@@ -25,6 +25,9 @@ extern NSString *const DPBarCustomSitesKey;
 NSArray<NSDictionary *> *DPBarCustomEngines(void);
 NSString *DPBarCustomSitesProblem(NSString *text);
 NSArray<NSView *> *DPBarCustomSitesRows(void);
+
+// Calculator.m
+NSString *DPBarCalculate(NSString *typed);
 
 // Suggestions.m
 typedef void (^DPBarResults)(NSArray<DPBarItem *> *items, NSString *inlineCompletion);
