@@ -113,6 +113,7 @@ DP_PATCH(DPLittleDiaGlobalShortcut) {
     .section = @"Links",
     .requires = @"littleDia",
     .shortcut = @"littleDiaGlobalShortcutKey",
+    .sharesShortcutWith = @"run:",  // DiaTweaks' own menu items, so New Little Dia Window's ⌥⌘N, which does the same.
     .defaultShortcut = DPDefaultGlobalLittleDiaShortcut,
     .install = DPInstallGlobalShortcut,
     .apply = DPApplyGlobalShortcut,
