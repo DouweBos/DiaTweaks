@@ -1,0 +1,30 @@
+#import "StdPatch/StdPatch.h"
+#import "Patches/LittleDia/LittleDia.h"
+#import "Commands/GroupTabs/GroupTabs.h"
+
+extern DPPatch DPLittleDiaGlobalShortcut, DPLittleDiaFloatingBar;
+
+@interface DPBarItem : NSObject
+@property (nonatomic, copy) NSString *title, *detail, *symbol;
+@property (nonatomic, strong) NSURL *url;
+@property (nonatomic, strong) NSImage *icon;
+@end
+
+// Bar.m
+void DPToggleFloatingBar(void);
+void DPCloseFloatingBar(void);
+
+// SiteSearch.m: engines are {name, keyword, host, url (with {searchTerms})}.
+NSDictionary *DPBarEngineFor(NSString *typed, NSString *completed);
+NSDictionary *DPBarEngineWithKeyword(NSString *keyword);
+NSURL *DPBarEngineURL(NSDictionary *engine, NSString *terms);
+
+// Suggestions.m
+typedef void (^DPBarResults)(NSArray<DPBarItem *> *items, NSString *inlineCompletion);
+void DPBarSuggest(NSString *typed, BOOL preventInline, BOOL fresh, DPBarResults done);
+void DPBarTopSites(DPBarResults done);
+void DPBarIcon(NSURL *page, void (^done)(NSImage *icon));
+
+// Morph.m
+NSRect DPBarLittleDiaFrame(void);
+BOOL DPBarOpenFramed(NSURL *url, NSRect frame, NSDictionary *noted, void (^missed)(void), void (^claimed)(NSWindow *window));

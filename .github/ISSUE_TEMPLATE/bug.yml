@@ -128,6 +128,11 @@ body:
         - Show Peek Indicator on Tabs
         - Hide Link Address
         - Split TLS ClientHello
+        - Global Little Dia Shortcut
+        - Float Over the Current App
+        - Little Dia Toasts
+        - Claude for Dia Chat
+        - Dia Agent Logger
         - Patches pane in Settings
         - Installing, updating or restoring
         - Not sure
