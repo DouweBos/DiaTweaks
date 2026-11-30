@@ -1,0 +1,27 @@
+# DouweBos/DiaTweaks
+
+A fork of [JaceThings/DiaTweaks](https://github.com/JaceThings/DiaTweaks) with a few extra tweaks built in.
+`main` is an upstream commit with this fork's commits on top. It's rebased, never merged; `.upstream-base` records the upstream commit.
+
+## What the fork changes
+
+- Updates, release notes and the optional-tweak catalog come from this fork. The wiki and bug reports still go to upstream.
+- Built-in tweaks:
+
+| Folder in `src/dylib/Patches/` | Switch in Dia → Settings → Patches | What it does |
+|---|---|---|
+| `LittleDiaGlobalShortcut` | Links → Little Dia → Global Little Dia Shortcut, Float Over the Current App | Opens Little Dia from any app (⌥⌘N by default); optionally as a floating bar with suggestions and site search. |
+| `LittleDiaToasts` | Links → Little Dia → Little Dia Toasts | Shows Dia's "Copied Current URL" toast in Little Dia. |
+| `ClaudeChat` | AI → Claude for Dia Chat | Off by default. Runs Dia's own chat agent on your local Claude Code. Needs a `claude setup-token` token. See [docs/agent-protocol.md](docs/agent-protocol.md). |
+| `DiaAgentLogger` | AI → Dia Agent Logger | Research only, off by default. Logs Dia's chat traffic to `~/Desktop/dia-agent-frames.jsonl`, prompts and page content included. |
+
+## Build and install
+
+```sh
+make && make check
+./install.sh
+```
+
+## Updating from upstream
+
+Run `/rebase-upstream` in Claude Code. It picks the newest upstream release at least 7 days old, reviews every upstream commit since `.upstream-base` for security risks, and only then rebases.
