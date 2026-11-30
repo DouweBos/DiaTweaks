@@ -196,7 +196,7 @@ void DPHandOffAndQuit(NSArray<NSString *> *args) {
         [entry addEntriesFromDictionary:@{
             @"latest" : latest, @"available" : @(!staged), @"staged" : staged ? latest : NSNull.null,
             @"size" : dia ? @704038560 : @960161,
-            @"releaseNotes" : dia ? @"https://www.diabrowser.com/release-notes/latest" : @"https://github.com/JaceThings/DiaTweaks/releases",
+            @"releaseNotes" : dia ? @"https://www.diabrowser.com/release-notes/latest" : @"https://github.com/DouweBos/DiaTweaks/releases",
         }];
         found[part] = entry;
     }
