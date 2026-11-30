@@ -49,6 +49,8 @@ id DPLittleDiaPage(NSWindow *window);
 void DPInstallLittleDiaWindows(void);
 void DPRefreshLittleDiaWindows(void);
 void DPPromoteLittleDiaWindow(NSWindow *window);
+// Set by other tweaks to adjust a Little Dia window before it's shown, and again when it becomes a normal window.
+extern void (*DPPrepareLittleDiaWindow)(NSWindow *window, BOOL little);
 
 void DPInstallLittleDiaOver(void);
 void DPSyncLittleDiaOver(void);

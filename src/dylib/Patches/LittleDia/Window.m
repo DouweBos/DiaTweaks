@@ -8,6 +8,7 @@ static NSMutableArray<NSDictionary *> *DPExpected;
 static NSMutableArray *DPPendingPages;
 static NSPointerArray *DPWindowsAwaitingPage;
 static NSMapTable *DPLittleWindowsByPage;
+void (*DPPrepareLittleDiaWindow)(NSWindow *window, BOOL little);
 
 static void DPSetLittlePage(NSWindow *window, id page) {
     DPSet(window, &DPPageKey, page);
@@ -135,6 +136,7 @@ static void DPClaim(NSWindow *window) {
     if (!DPExpected.count) [DPPendingPages removeAllObjects];
     NSRect frame = [link[@"frame"] rectValue];
     DPSet(window, &DPOpenedKey, link[@"frame"]);
+    if (DPPrepareLittleDiaWindow) DPPrepareLittleDiaWindow(window, YES);
     [window setFrame:frame display:YES];
     [window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
@@ -214,7 +216,10 @@ static NSInteger DPPage_decidePolicy(id self, SEL _cmd, id page, id action) {
     return DPCallOriginal(DPPage_decidePolicy, self, page, staying);
 }
 
-void DPPromoteLittleDiaWindow(NSWindow *window) { DPSet(window, &DPPromotedKey, @YES); }
+void DPPromoteLittleDiaWindow(NSWindow *window) {
+    DPSet(window, &DPPromotedKey, @YES);
+    if (DPPrepareLittleDiaWindow) DPPrepareLittleDiaWindow(window, NO);
+}
 
 static void DPShowMainWindow(void) {
     for (NSWindow *window in NSApp.orderedWindows)

@@ -8,11 +8,12 @@ Releases are tagged `vMAJOR.MINOR.PATCH.BUILD`: the upstream release the fork is
 ## What the fork changes
 
 - Updates, release notes and the optional-tweak catalog come from this fork. The wiki and bug reports still go to upstream.
+- `src/dylib/Patches/LittleDia/Window.m` calls `DPPrepareLittleDiaWindow` when a Little Dia window opens or becomes a normal window; Open Over Full-Screen Apps sets it.
 - Built-in tweaks:
 
 | Folder in `src/dylib/Patches/` | Switch in Dia → Settings → Patches | What it does |
 |---|---|---|
-| `LittleDiaGlobalShortcut` | Links → Little Dia → Global Little Dia Shortcut, Float Over the Current App | Opens Little Dia from any app (⌥⌘N by default); optionally as a floating bar with suggestions and site search. |
+| `LittleDiaGlobalShortcut` | Links → Little Dia → Global Little Dia Shortcut, Float Over the Current App, Open Over Full-Screen Apps | Opens Little Dia from any app (⌥⌘N by default); optionally as a floating bar with suggestions and site search, and on top of full-screen apps. |
 | `LittleDiaToasts` | Links → Little Dia → Little Dia Toasts | Shows Dia's "Copied Current URL" toast in Little Dia. |
 | `ClaudeChat` | AI → Claude for Dia Chat | Off by default. Runs Dia's own chat agent on your local Claude Code. Needs a `claude setup-token` token. See [docs/agent-protocol.md](docs/agent-protocol.md). |
 | `DiaAgentLogger` | AI → Dia Agent Logger | Research only, off by default. Logs Dia's chat traffic to `~/Desktop/dia-agent-frames.jsonl`, prompts and page content included. |
